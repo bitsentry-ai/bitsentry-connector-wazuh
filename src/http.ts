@@ -5,9 +5,9 @@ import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import path from "node:path";
 import { Readable, addAbortSignal } from "node:stream";
-import type { DesktopPluginCodeActionContext } from "@bitsentry/plugin-sdk";
-import { fetchJson } from "@bitsentry/plugin-sdk/http";
-import * as p from "@bitsentry/plugin-sdk/parsers";
+import type { DesktopConnectorCodeActionContext } from "@bitsentry/connector-sdk";
+import { fetchJson } from "@bitsentry/connector-sdk/http";
+import * as p from "@bitsentry/connector-sdk/parsers";
 import { buildWazuhSearchUrl, type WazuhCredentials } from "./validation.js";
 
 const INITIAL_GLOBAL_FETCH = globalThis.fetch;
@@ -172,7 +172,7 @@ function createCustomCaFetch(ca: readonly string[]): typeof fetch {
 }
 
 export async function postWazuhSearch(
-  ctx: DesktopPluginCodeActionContext,
+  ctx: DesktopConnectorCodeActionContext,
   kind: "alert" | "vulnerability",
   pat: string,
   creds: WazuhCredentials,
