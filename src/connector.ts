@@ -1,12 +1,12 @@
-import type * as Sdk from "@bitsentry/plugin-sdk";
-import * as p from "@bitsentry/plugin-sdk/parsers";
-import * as r from "@bitsentry/plugin-sdk/runtime";
+import type * as Sdk from "@bitsentry/connector-sdk";
+import * as p from "@bitsentry/connector-sdk/parsers";
+import * as r from "@bitsentry/connector-sdk/runtime";
 import { postWazuhSearch } from "./http.js";
 import * as v from "./validation.js";
 
 type Rec = Record<string, unknown>;
-type ActionCtx = Sdk.DesktopPluginCodeActionContext;
-type Action = Sdk.DesktopCodePlugin["actions"][number];
+type ActionCtx = Sdk.DesktopConnectorCodeActionContext;
+type Action = Sdk.DesktopCodeConnector["actions"][number];
 type SortOrder = "asc" | "desc";
 type SearchAfterValue = string | number | boolean | null;
 
@@ -28,7 +28,7 @@ const FINDING_FIELDS = words(
   "agent.id agent.name host.os.full host.os.name host.os.platform host.os.version host.os.kernel package.name package.version package.type package.architecture package.path vulnerability.id vulnerability.severity vulnerability.score.base vulnerability.under_evaluation vulnerability.detected_at vulnerability.published_at vulnerability.description wazuh.cluster.name",
 );
 
-const pf = r.pluginField;
+const pf = r.connectorField;
 const nonNeg = (x: unknown) => v.readInt(x, 0, 0);
 const recArr = (src: unknown, key: string) =>
   p.readRecordArray(p.readNestedValue(src, key));
@@ -48,7 +48,7 @@ function pickStrings(entries: Rec, base: Rec = {}): Rec {
   return base;
 }
 
-function resolveSetup(ctx: Sdk.DesktopPluginResolveDataSourceSetupContext) {
+function resolveSetup(ctx: Sdk.DesktopConnectorResolveDataSourceSetupContext) {
   const s = p.readRecord(ctx.setupValues);
   const cfg = pickStrings({
     baseUrl: s.indexUrl,
@@ -294,7 +294,7 @@ async function searchAlerts(ctx: ActionCtx) {
     }),
   ];
   if (hasMore) lines.push("More results available.");
-  return r.pluginSuccess(`Fetched ${String(items.length)} Wazuh alerts.`, {
+  return r.connectorSuccess(`Fetched ${String(items.length)} Wazuh alerts.`, {
     items,
     hasMore,
     total,
@@ -311,7 +311,7 @@ async function queryIssues(ctx: ActionCtx) {
     return m === undefined ? [] : [m];
   });
   const hasMore = d.hasMore === true && items.length > 0;
-  return r.pluginSuccess(`Fetched ${String(issues.length)} Wazuh issues.`, {
+  return r.connectorSuccess(`Fetched ${String(issues.length)} Wazuh issues.`, {
     issues,
     hasMore,
     nextCursor: hasMore ? p.readOptionalString(d.nextCursor) : undefined,
@@ -440,7 +440,7 @@ async function summarizeVulnerabilities(ctx: ActionCtx) {
     );
   lines.push(`Retrieved: ${data.retrievedAt}`);
   const summary = `Counted ${String(total)} Wazuh vulnerability findings.`;
-  return r.pluginSuccess(summary, { ...data, output: lines.join("\n") });
+  return r.connectorSuccess(summary, { ...data, output: lines.join("\n") });
 }
 
 function mapFinding(hit: Rec) {
@@ -495,7 +495,7 @@ async function listVulnerabilities(ctx: ActionCtx) {
   if (hasMore)
     lines.push(`More findings available from offset ${String(nextOff)}.`);
   const summary = `Fetched ${String(findings.length)} of ${String(total)} Wazuh vulnerability findings.`;
-  return r.pluginSuccess(summary, {
+  return r.connectorSuccess(summary, {
     findings,
     total,
     offset,
@@ -565,14 +565,15 @@ const readAction = (
   execute: Action["execute"],
 ): Action => ({ id, title, description, riskLevel: "read", fields, execute });
 
-const plugin: Sdk.DesktopCodePlugin = {
+const connector: Sdk.DesktopCodeConnector = {
   type: "data_source",
   id: "wazuh",
   name: "Wazuh",
   version: "0.1.0",
-  description: "Queries Wazuh/OpenSearch alert indexes as a local code plugin.",
+  description:
+    "Queries Wazuh/OpenSearch alert indexes as a local code connector.",
   metadata: {
-    contractVersion: r.CURRENT_PLUGIN_CONTRACT_VERSION,
+    contractVersion: r.CURRENT_CONNECTOR_CONTRACT_VERSION,
     dataSource: {
       sourceType: "wazuh",
       setupFields: [
@@ -694,5 +695,5 @@ const plugin: Sdk.DesktopCodePlugin = {
   ],
 };
 
-export { plugin };
-export default plugin;
+export { connector };
+export default connector;

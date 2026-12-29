@@ -10,30 +10,33 @@ import path from "node:path";
 import { createServer as createTlsServer } from "node:tls";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  assertPluginManifestSafety,
-  buildPluginInputSchema,
-  desktopCodePluginSchema,
-  toPluginDescriptor,
-  type DesktopPluginCodeActionContext,
-  type DesktopPluginCodeHostContext,
-} from "@bitsentry/plugin-sdk";
-import { readOptionalRecord, readRecord } from "@bitsentry/plugin-sdk/parsers";
+  assertConnectorManifestSafety,
+  buildConnectorInputSchema,
+  desktopCodeConnectorSchema,
+  toConnectorDescriptor,
+  type DesktopConnectorCodeActionContext,
+  type DesktopConnectorCodeHostContext,
+} from "@bitsentry/connector-sdk";
+import {
+  readOptionalRecord,
+  readRecord,
+} from "@bitsentry/connector-sdk/parsers";
 import {
   createJsonResponse,
   createStubFetch,
   createTestHostContext,
   createTestOperationContext,
   createTextResponse,
-} from "@bitsentry/plugin-sdk/testing";
+} from "@bitsentry/connector-sdk/testing";
 
-import plugin, { plugin as namedPlugin } from "./plugin.js";
+import connector, { connector as namedConnector } from "./connector.js";
 
-const host: DesktopPluginCodeHostContext = createTestHostContext();
+const host: DesktopConnectorCodeHostContext = createTestHostContext();
 
 function action(id: string) {
-  const match = plugin.actions.find((candidate) => candidate.id === id);
+  const match = connector.actions.find((candidate) => candidate.id === id);
   if (match === undefined) {
-    throw new Error(`Missing Wazuh plugin action: ${id}`);
+    throw new Error(`Missing Wazuh connector action: ${id}`);
   }
   return match;
 }
@@ -42,9 +45,9 @@ function context(
   actionId: string,
   input: Record<string, unknown>,
   authOverrides?: Record<string, unknown>,
-): DesktopPluginCodeActionContext {
+): DesktopConnectorCodeActionContext {
   return {
-    pluginId: plugin.id,
+    connectorId: connector.id,
     actionId,
     auth: {
       indexUrl: "https://wazuh.example.com:9200",
@@ -191,26 +194,26 @@ function generateSelfSignedCert(
   return { certPath, certPem, keyPem };
 }
 
-describe("Wazuh plugin package", () => {
+describe("Wazuh connector package", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("satisfies strict plugin SDK manifest schema, preserves named export, and enforces read-only safety", () => {
-    expect(namedPlugin).toBe(plugin);
-    const parsed = desktopCodePluginSchema.parse(plugin);
-    const descriptor = toPluginDescriptor(parsed);
+  it("satisfies strict connector SDK manifest schema, preserves named export, and enforces read-only safety", () => {
+    expect(namedConnector).toBe(connector);
+    const parsed = desktopCodeConnectorSchema.parse(connector);
+    const descriptor = toConnectorDescriptor(parsed);
     expect(() => {
-      assertPluginManifestSafety(descriptor);
+      assertConnectorManifestSafety(descriptor);
     }).not.toThrow();
     expect(parsed.actions.every((entry) => entry.riskLevel === "read")).toBe(
       true,
     );
   });
 
-  it("round-trips setup fields including allowInsecureHttp and caCertPath into plugin auth", async () => {
-    const persistedSetup = await plugin.dataSource?.resolveSetup?.({
-      pluginId: plugin.id,
+  it("round-trips setup fields including allowInsecureHttp and caCertPath into connector auth", async () => {
+    const persistedSetup = await connector.dataSource?.resolveSetup?.({
+      connectorId: connector.id,
       setupValues: {
         indexUrl: "https://wazuh.example.com:9200",
         indexUsername: "wazuh-reader",
@@ -233,8 +236,8 @@ describe("Wazuh plugin package", () => {
       },
     });
 
-    const auth = await plugin.dataSource?.buildAuth?.({
-      pluginId: plugin.id,
+    const auth = await connector.dataSource?.buildAuth?.({
+      connectorId: connector.id,
       source: {
         sourceType: "wazuh",
         accessTokenRef: persistedSetup?.accessTokenRef,
@@ -252,8 +255,8 @@ describe("Wazuh plugin package", () => {
       caCertPath: "/etc/wazuh/root-ca.pem",
     });
 
-    const probeAuth = await plugin.dataSource?.buildProbeAuth?.({
-      pluginId: plugin.id,
+    const probeAuth = await connector.dataSource?.buildProbeAuth?.({
+      connectorId: connector.id,
       persistedSetup: persistedSetup ?? { configuration: {} },
       host,
     });
@@ -264,7 +267,7 @@ describe("Wazuh plugin package", () => {
     });
   });
 
-  it("executes search_alerts through plugin-owned OpenSearch query code", async () => {
+  it("executes search_alerts through connector-owned OpenSearch query code", async () => {
     const stubFetch = createStubFetch([
       createJsonResponse({
         hits: {
@@ -824,7 +827,7 @@ describe("Wazuh plugin package", () => {
       ),
     ).resolves.toMatchObject({ ok: true });
 
-    const hostDefaultedInput = buildPluginInputSchema(
+    const hostDefaultedInput = buildConnectorInputSchema(
       action("search_alerts").fields,
     ).parse({});
     await expect(

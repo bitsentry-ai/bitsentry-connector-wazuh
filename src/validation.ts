@@ -1,5 +1,5 @@
-import * as h from "@bitsentry/plugin-sdk/http";
-import * as p from "@bitsentry/plugin-sdk/parsers";
+import * as h from "@bitsentry/connector-sdk/http";
+import * as p from "@bitsentry/connector-sdk/parsers";
 
 const VULN_PREFIX = "wazuh-states-vulnerabilities-";
 const VULN_PAT = `${VULN_PREFIX}*`;
