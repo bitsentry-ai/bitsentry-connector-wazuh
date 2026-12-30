@@ -1,6 +1,6 @@
 {
   "name": "@bitsentry/connector-wazuh",
-  "version": "0.1.0",
+  "version": "0.8.0",
   "description": "BitSentry code connector for Wazuh alerts and index queries.",
   "license": "Apache-2.0",
   "packageManager": "pnpm@10.32.1",

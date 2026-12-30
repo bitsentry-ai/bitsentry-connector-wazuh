@@ -569,7 +569,7 @@ const connector: Sdk.DesktopCodeConnector = {
   type: "data_source",
   id: "wazuh",
   name: "Wazuh",
-  version: "0.1.0",
+  version: "0.8.0",
   description:
     "Queries Wazuh/OpenSearch alert indexes as a local code connector.",
   metadata: {
