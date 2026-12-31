@@ -2,22 +2,37 @@
 
 BitSentry code connector for Wazuh alerts and index queries.
 
-This package is source for a first-party BitSentry Desktop connector. In v1, CI builds the
-TypeScript connector into a single `connector.js` artifact, uploads that artifact to the
-BitSentry Cloudflare R2 bucket, and updates the first-party YAML index.
+## Install
 
-```sh
-pnpm run build
-```
-
-Users install the published artifact through the index, not from an npm package or
-archive:
+In BitSentry Desktop, open **Installed connectors** in the settings and press
+**Install connector**. You can also use the command line:
 
 ```sh
 bitsentry connector install wazuh
 ```
 
+Both download `wazuh.connector.js` from the
+[releases of this repository](https://github.com/bitsentry-ai/bitsentry-connector-wazuh/releases)
+and check it against the checksum in the BitSentry connector index.
+
+## Local development
+
+```sh
+pnpm install --ignore-workspace
+pnpm run format
+pnpm run lint
+pnpm run typecheck
+pnpm test
+pnpm run build
+```
+
+## Pagination
+
 Alert pagination cursors are versioned opaque values that include the sort
 order. A cursor must be replayed with the same `sortOrder` that created it.
 Cursors from the legacy raw-array format are deliberately rejected; restart
 the query without a cursor to receive a versioned cursor.
+
+## License
+
+Apache-2.0
