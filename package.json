@@ -20,8 +20,8 @@
     }
   },
   "scripts": {
-    "build": "rm -rf dist && tsc6 -p tsconfig.build.json",
-    "typecheck": "tsc6 --noEmit",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --check .",
     "format:fix": "prettier --write .",
     "lint": "pnpm run lint:ts6",
@@ -41,6 +41,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^25.3.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/eslint-plugin": "^1.6.0",
     "eslint": "^10.5.0",
     "eslint-plugin-sonarjs": "^4.2.2",
